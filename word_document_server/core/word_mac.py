@@ -786,16 +786,9 @@ var r = d.createRange({{start: startP, end: endP}});
         fmt_lines.append(f"r.paragraphFormat.pageBreakBefore = {'true' if page_break_before else 'false'};")
     fmt_js = "\n    ".join(fmt_lines)
 
-    return _run_jxa(f"""
-var app = Application("Microsoft Word");
-{finder}
-var prevTracking = d.trackRevisions();
-if ({"true" if track_changes else "false"}) d.trackRevisions = true;
-try {{
-    {range_js}
-    {fmt_js}
-    // Prevent bold bleed: unbold paragraph marks within the range
-    {"" if bold is not True else """
+    # Kept outside the f-string: multiline expressions inside f-strings
+    # require Python 3.12+, but this package supports Python 3.11+.
+    bold_js = "" if bold is not True else """
     var rStart = r.startOfContent();
     var rEnd = r.endOfContent();
     var txt = r.content();
@@ -805,7 +798,18 @@ try {{
             pm.bold = false;
         }
     }
-    """}
+    """
+
+    return _run_jxa(f"""
+var app = Application("Microsoft Word");
+{finder}
+var prevTracking = d.trackRevisions();
+if ({"true" if track_changes else "false"}) d.trackRevisions = true;
+try {{
+    {range_js}
+    {fmt_js}
+    // Prevent bold bleed: unbold paragraph marks within the range
+    {bold_js}
 }} finally {{
     d.trackRevisions = prevTracking;
 }}
