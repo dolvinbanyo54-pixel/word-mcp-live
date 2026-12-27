@@ -1,6 +1,6 @@
 <div align="center">
 
-[![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=word&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJ3b3JkLW1jcC1saXZlIl19)
+[![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=word&config=eyJjb21tYW5kIjoid29yZF9tY3Bfc2VydmVyIiwiYXJncyI6W119)
 
 # word-mcp-live
 
@@ -8,12 +8,13 @@
 
 `Live editing` &middot; `Tracked changes` &middot; `Per-action undo` &middot; `120 tools` &middot; `Cross-platform`
 
-[![PyPI](https://img.shields.io/pypi/v/word-mcp-live?color=blue)](https://pypi.org/project/word-mcp-live/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Platform: Windows + macOS/Linux](https://img.shields.io/badge/platform-Windows%20%2B%20macOS%2FLinux-lightgrey)]()
 
 </div>
+
+> **Note:** This repository is a copy of [ykarapazar/word-mcp-live](https://github.com/ykarapazar/word-mcp-live) (which is itself built on [GongRzhe/Office-Word-MCP-Server](https://github.com/GongRzhe/Office-Word-MCP-Server)). The `word-mcp-live` package on PyPI and the Docker image are published by the upstream author — to use the code in this repository, install from source as shown below.
 
 ---
 
@@ -60,17 +61,15 @@ https://github.com/user-attachments/assets/fbb09af4-1e25-4e49-94d0-45b363278810
 
 ## Quick Start
 
-```bash
-pip install word-mcp-live
-```
-
-Or install from source:
+Install from source (this repository):
 
 ```bash
-git clone https://github.com/ykarapazar/word-mcp-live.git
+git clone https://github.com/dolvinbanyo54-pixel/word-mcp-live.git
 cd word-mcp-live
 pip install -e .
 ```
+
+This installs the `word_mcp_server` and `word-mcp-live` commands used in the client configurations below.
 
 ## Client Installation
 
@@ -83,8 +82,8 @@ Add to your `claude_desktop_config.json`:
 {
   "mcpServers": {
     "word": {
-      "command": "uvx",
-      "args": ["word-mcp-live"],
+      "command": "word_mcp_server",
+      "args": [],
       "env": {
         "MCP_AUTHOR": "Your Name",
         "MCP_AUTHOR_INITIALS": "YN"
@@ -105,8 +104,8 @@ Add to your `.mcp.json`:
 {
   "mcpServers": {
     "word": {
-      "command": "uvx",
-      "args": ["word-mcp-live"],
+      "command": "word_mcp_server",
+      "args": [],
       "env": {
         "MCP_AUTHOR": "Your Name",
         "MCP_AUTHOR_INITIALS": "YN"
@@ -129,8 +128,8 @@ Add to your `.mcp.json`:
 {
   "mcpServers": {
     "word": {
-      "command": "uvx",
-      "args": ["word-mcp-live"],
+      "command": "word_mcp_server",
+      "args": [],
       "env": {
         "MCP_AUTHOR": "Your Name",
         "MCP_AUTHOR_INITIALS": "YN"
@@ -145,7 +144,7 @@ Add to your `.mcp.json`:
 <details>
 <summary><b>VS Code / Copilot</b></summary>
 
-**One-click:** [Install in VS Code](vscode:mcp/install?%7B%22name%22%3A%20%22word%22%2C%20%22command%22%3A%20%22uvx%22%2C%20%22args%22%3A%20%5B%22word-mcp-live%22%5D%7D)
+**One-click:** [Install in VS Code](vscode:mcp/install?%7B%22name%22%3A%20%22word%22%2C%20%22command%22%3A%20%22word_mcp_server%22%2C%20%22args%22%3A%20%5B%5D%7D)
 
 **Manual:** Add to your VS Code `settings.json`:
 
@@ -154,8 +153,8 @@ Add to your `.mcp.json`:
   "mcp": {
     "servers": {
       "word": {
-        "command": "uvx",
-        "args": ["word-mcp-live"],
+        "command": "word_mcp_server",
+        "args": [],
         "env": {
           "MCP_AUTHOR": "Your Name",
           "MCP_AUTHOR_INITIALS": "YN"
@@ -177,8 +176,8 @@ Add to `~/.codeium/windsurf/mcp_config.json`:
 {
   "mcpServers": {
     "word": {
-      "command": "uvx",
-      "args": ["word-mcp-live"],
+      "command": "word_mcp_server",
+      "args": [],
       "env": {
         "MCP_AUTHOR": "Your Name",
         "MCP_AUTHOR_INITIALS": "YN"
@@ -194,15 +193,15 @@ Add to `~/.codeium/windsurf/mcp_config.json`:
 <summary><b>OpenAI Codex (CLI, desktop app, IDE)</b></summary>
 
 ```bash
-codex mcp add word --env MCP_AUTHOR="Your Name" -- uvx word-mcp-live
+codex mcp add word --env MCP_AUTHOR="Your Name" -- word_mcp_server
 ```
 
 Or add to `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.word]
-command = "uvx"
-args = ["word-mcp-live"]
+command = "word_mcp_server"
+args = []
 startup_timeout_sec = 60
 tool_timeout_sec = 120
 
@@ -217,12 +216,20 @@ In the desktop app: Settings → MCP servers → Add server. On Windows, run Cod
 <details>
 <summary><b>Docker</b></summary>
 
+Build the image locally from this repository:
+
+```bash
+docker build -t word-mcp-live .
+```
+
+Then add to your MCP client config:
+
 ```json
 {
   "mcpServers": {
     "word": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/ykarapazar/word-mcp-live"],
+      "args": ["run", "-i", "--rm", "word-mcp-live"],
       "env": {
         "MCP_AUTHOR": "Your Name",
         "MCP_AUTHOR_INITIALS": "YN"
@@ -384,12 +391,13 @@ The comment appears in Word's Review panel, anchored to the specified text.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, code style, and how to add new tools.
 
-Found a bug? [Open an issue](https://github.com/ykarapazar/word-mcp-live/issues/new?template=bug_report.md).
-Have an idea? [Request a feature](https://github.com/ykarapazar/word-mcp-live/issues/new?template=feature_request.md).
+Found a bug? [Open an issue](https://github.com/dolvinbanyo54-pixel/word-mcp-live/issues/new?template=bug_report.md).
+Have an idea? [Request a feature](https://github.com/dolvinbanyo54-pixel/word-mcp-live/issues/new?template=feature_request.md).
 
 ## Acknowledgments
 
-Built on top of [GongRzhe/Office-Word-MCP-Server](https://github.com/GongRzhe/Office-Word-MCP-Server) by GongRzhe (MIT License).
+- [ykarapazar/word-mcp-live](https://github.com/ykarapazar/word-mcp-live) — the upstream project this repository is copied from (MIT License, Copyright (c) 2026 Yüce Karapazar).
+- Built on top of [GongRzhe/Office-Word-MCP-Server](https://github.com/GongRzhe/Office-Word-MCP-Server) by GongRzhe (MIT License, Copyright (c) 2025 GongRzhe).
 
 Additional libraries: [python-docx](https://python-docx.readthedocs.io/) &middot; [FastMCP](https://github.com/modelcontextprotocol/python-sdk) &middot; [pywin32](https://github.com/mhammond/pywin32)
 
@@ -399,9 +407,9 @@ This server runs entirely on your local machine. No data is collected, transmitt
 
 ## Support
 
-- **Bug reports:** [Open an issue](https://github.com/ykarapazar/word-mcp-live/issues/new?template=bug_report.md)
-- **Feature requests:** [Request a feature](https://github.com/ykarapazar/word-mcp-live/issues/new?template=feature_request.md)
-- **Discussions:** [GitHub Discussions](https://github.com/ykarapazar/word-mcp-live/discussions)
+- **Bug reports:** [Open an issue](https://github.com/dolvinbanyo54-pixel/word-mcp-live/issues/new?template=bug_report.md)
+- **Feature requests:** [Request a feature](https://github.com/dolvinbanyo54-pixel/word-mcp-live/issues/new?template=feature_request.md)
+- **Discussions:** [GitHub Discussions](https://github.com/dolvinbanyo54-pixel/word-mcp-live/discussions)
 
 ## License
 
@@ -409,12 +417,12 @@ MIT License — see [LICENSE](LICENSE) for details.
 
 ## Star History
 
-<a href="https://star-history.com/#ykarapazar/word-mcp-live&Date">
+<a href="https://star-history.com/#dolvinbanyo54-pixel/word-mcp-live&Date">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=ykarapazar/word-mcp-live&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=ykarapazar/word-mcp-live&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=ykarapazar/word-mcp-live&type=Date" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=dolvinbanyo54-pixel/word-mcp-live&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=dolvinbanyo54-pixel/word-mcp-live&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=dolvinbanyo54-pixel/word-mcp-live&type=Date" />
  </picture>
 </a>
 
-<!-- mcp-name: io.github.ykarapazar/word-mcp-live -->
+<!-- mcp-name: io.github.dolvinbanyo54-pixel/word-mcp-live -->

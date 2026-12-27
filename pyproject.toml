@@ -35,10 +35,11 @@ dev = [
 ]
 
 [project.urls]
-"Homepage" = "https://github.com/ykarapazar/word-mcp-live"
-"Bug Tracker" = "https://github.com/ykarapazar/word-mcp-live/issues"
-"Changelog" = "https://github.com/ykarapazar/word-mcp-live/blob/main/CHANGELOG.md"
-"Documentation" = "https://github.com/ykarapazar/word-mcp-live#readme"
+"Homepage" = "https://github.com/dolvinbanyo54-pixel/word-mcp-live"
+"Bug Tracker" = "https://github.com/dolvinbanyo54-pixel/word-mcp-live/issues"
+"Changelog" = "https://github.com/dolvinbanyo54-pixel/word-mcp-live/blob/main/CHANGELOG.md"
+"Documentation" = "https://github.com/dolvinbanyo54-pixel/word-mcp-live#readme"
+"Upstream" = "https://github.com/ykarapazar/word-mcp-live"
 
 [tool.hatch.build.targets.wheel]
 only-include = [
@@ -50,3 +51,6 @@ sources = ["."]
 [project.scripts]
 word_mcp_server = "word_document_server.main:run_server"
 word-mcp-live = "word_document_server.main:run_server"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -15,16 +15,16 @@ def check_prerequisites():
     """
     # Check Python version
     python_version = sys.version_info
-    python_ok = python_version.major >= 3 and python_version.minor >= 8
-    
+    python_ok = python_version >= (3, 11)
+
     # Check if uv/uvx is installed
     uv_installed = shutil.which("uv") is not None
     uvx_installed = shutil.which("uvx") is not None
-    
-    # Check if word-document-server is already installed via pip
+
+    # Check if word-mcp-live is already installed via pip
     try:
         result = subprocess.run(
-            [sys.executable, "-m", "pip", "show", "word-document-server"],
+            [sys.executable, "-m", "pip", "show", "word-mcp-live"],
             capture_output=True,
             text=True,
             check=False
@@ -82,7 +82,7 @@ def setup_venv():
     Function to set up Python virtual environment
     
     Features:
-    - Checks if Python version meets requirements (3.8+)
+    - Checks if Python version meets requirements (3.11+)
     - Creates Python virtual environment (if it doesn't exist)
     - Installs required dependencies in the newly created virtual environment
     
@@ -92,8 +92,8 @@ def setup_venv():
     """
     # Check Python version
     python_version = sys.version_info
-    if python_version.major < 3 or (python_version.major == 3 and python_version.minor < 8):
-        print("Error: Python 3.8 or higher is required.")
+    if python_version < (3, 11):
+        print("Error: Python 3.11 or higher is required.")
         sys.exit(1)
     
     # Get absolute path of the directory containing the current script
@@ -228,7 +228,7 @@ def generate_mcp_config_local(python_path, transport_config):
 
 def generate_mcp_config_uvx(transport_config):
     """
-    Generate MCP configuration for PyPI-installed word-document-server using UVX
+    Generate MCP configuration for this local repository using UVX
     
     Parameters:
     - transport_config: Transport configuration dictionary
@@ -263,7 +263,7 @@ def generate_mcp_config_uvx(transport_config):
         "mcpServers": {
             "word-document-server": {
                 "command": "uvx",
-                "args": ["--from", "word-mcp-live", "word_mcp_server"],
+                "args": ["--from", base_path, "word_mcp_server"],
                 "env": env
             }
         }
@@ -326,19 +326,20 @@ def generate_mcp_config_module(transport_config):
     
     return config_path
 
-def install_from_pypi():
+def install_from_local():
     """
-    Install word-document-server from PyPI
+    Install word-mcp-live from this repository
     
     Returns: True if successful, False otherwise
     """
-    print("\nInstalling word-document-server from PyPI...")
+    base_path = os.path.abspath(os.path.dirname(__file__))
+    print("\nInstalling word-mcp-live from this repository...")
     try:
-        subprocess.run([sys.executable, "-m", "pip", "install", "word-mcp-live"], check=True)
-        print("word-mcp-live successfully installed from PyPI!")
+        subprocess.run([sys.executable, "-m", "pip", "install", base_path], check=True)
+        print("word-mcp-live successfully installed from this repository!")
         return True
     except subprocess.CalledProcessError:
-        print("Failed to install word-mcp-live from PyPI.")
+        print("Failed to install word-mcp-live from this repository.")
         return False
 
 def print_config_instructions(config_path, transport_config):
@@ -430,7 +431,7 @@ if __name__ == '__main__':
     python_ok, uv_installed, uvx_installed, word_server_installed = check_prerequisites()
     
     if not python_ok:
-        print("Error: Python 3.8 or higher is required.")
+        print("Error: Python 3.11 or higher is required.")
         sys.exit(1)
     
     print("Word Document MCP Server Setup (Multi-Transport)")
@@ -444,8 +445,8 @@ if __name__ == '__main__':
     
     # If word-document-server is already installed, offer config options
     if word_server_installed:
-        print("word-document-server is already installed via pip.")
-        
+        print("word-mcp-live is already installed via pip.")
+
         if uvx_installed:
             print("\nOptions:")
             print("1. Generate MCP config for UVX (recommended)")
@@ -487,16 +488,16 @@ if __name__ == '__main__':
     
     # If word-document-server is not installed, offer installation options
     else:
-        print("word-document-server is not installed.")
-        
+        print("word-mcp-live is not installed.")
+
         print("\nOptions:")
-        print("1. Install from PyPI (recommended)")
+        print("1. Install from this repository (recommended)")
         print("2. Set up local development environment")
-        
+
         choice = input("\nEnter your choice (1-2): ")
-        
+
         if choice == "1":
-            if install_from_pypi():
+            if install_from_local():
                 if uvx_installed:
                     print("\nNow generating MCP config for UVX...")
                     config_path = generate_mcp_config_uvx(transport_config)

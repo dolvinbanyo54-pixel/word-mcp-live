@@ -446,15 +446,18 @@ async def search_and_replace(filename: str, find_text: str, replace_text: str) -
         replace_text: Text to replace with
     """
     filename = ensure_docx_extension(filename)
-    
+
+    if not find_text:
+        return "Failed to search and replace: find_text cannot be empty."
+
     if not os.path.exists(filename):
         return f"Document {filename} does not exist"
-    
+
     # Check if file is writeable
     is_writeable, error_message = check_file_writeable(filename)
     if not is_writeable:
         return f"Cannot modify document: {error_message}. Consider creating a copy first."
-    
+
     try:
         async with get_file_lock(filename):
             doc = Document(filename)
