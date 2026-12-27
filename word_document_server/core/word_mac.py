@@ -1818,6 +1818,13 @@ JSON.stringify({{applied: true, type: "multilevel", h1: counts[1], h2: counts[2]
 
         elif heading_texts:
             texts_json = json.dumps(heading_texts)
+            # Kept outside the f-string: nested f-strings require Python 3.12+.
+            font_color_js = "" if not font_color else f"""
+var fc = {_color_to_mac_rgb(font_color)};
+for (var i = firstH1; i < paras.length; i++) {{
+    try {{ paras[i].textObject.fontObject.color = fc; }} catch(e) {{}}
+}}
+"""
             return _run_jxa(f"""
 var app = Application("Microsoft Word");
 {finder}
@@ -1857,12 +1864,7 @@ for (var i = firstH1; i < paras.length; i++) {{
         h2Applied++;
     }}
 }}
-{"" if not font_color else f"""
-var fc = {_color_to_mac_rgb(font_color)};
-for (var i = firstH1; i < paras.length; i++) {{
-    try {{ paras[i].textObject.fontObject.color = fc; }} catch(e) {{}}
-}}
-"""}
+{font_color_js}
 JSON.stringify({{applied: true, type: "multilevel", h1: h1Applied, h2: h2Applied}});
 """, timeout=180)
         else:
